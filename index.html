@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MD OFFICE | SAAS PRO</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root { --blue: #1e40af; --green: #15803d; --red: #b91c1c; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 15px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .hidden { display: none; }
+        .trial-banner { background: #fef3c7; color: #92400e; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 15px; }
+        .expired { background: #fee2e2; color: #991b1b; }
+        input, select, button { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+        button { background: var(--blue); color: white; border: none; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { opacity: 0.8; }
+        .nav { display: flex; gap: 8px; background: #0f172a; padding: 10px; border-radius: 10px; margin-bottom: 20px; overflow-x: auto; }
+        .nav button { width: auto; background: transparent; border: 1px solid #334155; font-size: 11px; padding: 8px 15px; white-space: nowrap; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e2e8f0; }
+        .locked { opacity: 0.5; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <div id="trialAlert" class="trial-banner hidden"></div>
+
+    <div id="authBox" style="max-width: 400px; margin: 50px auto;">
+        <div id="loginView" class="card">
+            <h2 align="center">Portal Login</h2>
+            <input type="email" id="logEmail" placeholder="Email">
+            <input type="password" id="logPass" placeholder="Password">
+            <button onclick="auth('login')">Login</button>
+            <button onclick="toggleAuth(true)" style="background:none; color:var(--blue);">MD Registration</button>
+        </div>
+        <div id="regView" class="card hidden">
+            <h2 align="center">MD Sign Up</h2>
+            <input type="email" id="regEmail" placeholder="Business Email">
+            <input type="password" id="regPass" placeholder="Password">
+            <button onclick="auth('register_md')" style="background:var(--green)">Create Business Account</button>
+            <button onclick="toggleAuth(false)" style="background:none; color:var(--blue);">Back</button>
+        </div>
+    </div>
+
+    <div id="appBox" class="hidden">
+        <div class="nav" id="mainNav"></div>
+
+        <div id="entryTab" class="card hidden">
+            <h3>Applicant Registration</h3>
+            <input type="text" id="apName" placeholder="Candidate Full Name">
+            <input type="email" id="apEmail" placeholder="Candidate Email">
+            <input type="tel" id="apPhone" placeholder="Candidate Phone">
+            <input type="text" id="apPos" placeholder="Job Title">
+            <label>Qualification:</label>
+            <select id="apEdu">
+                <optgroup label="Health Sector">
+                    <option>ADN</option><option>BA</option><option>BDS</option><option>BPharm</option><option>BSN</option>
+                    <option>DDS</option><option>DMD</option><option>DNP</option><option>DO</option><option>DrPH</option>
+                    <option>DVM</option><option>MD</option><option>RN</option>
+                </optgroup>
+                <optgroup label="General">
+                    <option>SSCE</option><option>OND</option><option>HND</option><option>B.Sc</option><option>M.Sc</option><option>PhD</option>
+                </optgroup>
+            </select>
+            <label>Grade/Class:</label>
+            <select id="apGrade">
+                <option>First Class</option><option>Second Class Upper</option><option>Second Class Lower</option>
+                <option>Third Class</option><option>Pass</option><option>Professional License</option>
+            </select>
+            <button onclick="submitApp()" style="background:var(--green)">Submit to MD</button>
+        </div>
+
+        <div id="pipeTab" class="card hidden">
+            <h3>Pipeline Tracking</h3>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead><tr><th>Candidate</th><th>Contact</th><th>Edu</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="pipeBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="mdTab" class="card hidden">
+            <div class="card" style="border-left: 5px solid var(--blue);">
+                <h3>Staff Management</h3>
+                <p><small>Generate unique login details for your recruitment team.</small></p>
+                <input type="email" id="staffEmail" placeholder="Staff Email (Login ID)">
+                <input type="password" id="staffPass" placeholder="Staff Password">
+                <button onclick="addStaff()" style="background:var(--green)">Generate Recruiter Account</button>
+            </div>
+            
+            <div class="card">
+                <h3>Letterhead Branding</h3>
+                <label>Logo:</label><input type="file" id="logoFile" accept="image/*">
+                <label>Signature:</label><input type="file" id="signFile" accept="image/*">
+                <button onclick="uploadBranding()">Save Assets</button>
+            </div>
+        </div>
+
+        <div id="settingsTab" class="card hidden">
+            <div id="userSettings">
+                <h3>Account Upgrade</h3>
+                <button onclick="buy()" style="background:var(--green)">💳 Upgrade via WhatsApp</button>
+            </div>
+            <div id="devBox" class="card hidden" style="border:4px solid black;">
+                <h3 style="color:red;">Ghost Console</h3>
+                <input type="number" id="keyDays" placeholder="License Validity (Days)">
+                <button onclick="genKey()" style="background:black;">Generate MD Key</button>
+                <p id="keyOut" style="color:red; font-size:18px; font-weight:bold;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "https://script.google.com/macros/s/AKfycbzsSzsHf1oJ21-eHo3Nc2cSlblkN8KtsueUQLZQUxOSSFVMs9IbT_p-IIavkD4R3XkI/exec"; 
+        let user = {};
+
+        async function auth(action) {
+            const email = action === 'login' ? document.getElementById('logEmail').value : document.getElementById('regEmail').value;
+            const pass = action === 'login' ? document.getElementById('logPass').value : document.getElementById('regPass').value;
+            const res = await fetch(API, {method:'POST', body:JSON.stringify({action, email, password:pass})});
+            const data = await res.json();
+            if(data.success) {
+                user = data; document.getElementById('authBox').classList.add('hidden');
+                document.getElementById('appBox').classList.remove('hidden'); initUI();
+            } else alert("Invalid Login");
+        }
+
+        function initUI() {
+            const trial = document.getElementById('trialAlert');
+            const expired = user.hoursLeft <= 0 && !user.isPremium;
+            
+            if (user.role === 'DEV') {
+                trial.classList.add('hidden');
+            } else if (user.isPremium) {
+                trial.innerHTML = "PRO ACCOUNT ACTIVE"; trial.classList.remove('hidden'); trial.style.background="#dcfce7";
+            } else if (expired) {
+                trial.innerHTML = "TRIAL EXPIRED"; trial.classList.remove('hidden'); trial.className="trial-banner expired";
+                document.querySelectorAll('button:not(.nav-btn)').forEach(b=>b.disabled=true);
+            } else {
+                trial.innerHTML = `TRIAL: ${user.hoursLeft} HOURS REMAINING`; trial.classList.remove('hidden');
+            }
+
+            const nav = document.getElementById('mainNav');
+            let h = ``;
+            if (user.role === 'DEV') {
+                h += `<button class="nav-btn" onclick="show('settingsTab')">Key Generator</button>`;
+                document.getElementById('devBox').classList.remove('hidden');
+                document.getElementById('userSettings').classList.add('hidden');
+            } else {
+                h += `<button class="nav-btn" onclick="show('pipeTab')">Pipeline</button>`;
+                if(user.role === 'Recruiter') h += `<button class="nav-btn" onclick="show('entryTab')">Entry Form</button>`;
+                if(user.role === 'MD') h += `<button class="nav-btn" onclick="show('mdTab')">MD Office</button><button class="nav-btn" onclick="show('settingsTab')">Upgrade</button>`;
+            }
+            nav.innerHTML = h + `<button class="nav-btn" onclick="location.reload()" style="background:var(--red); border:none; margin-left:auto;">Logout</button>`;
+            show(user.role === 'DEV' ? 'settingsTab' : (user.role === 'Recruiter' ? 'entryTab' : 'pipeTab'));
+            if(user.role !== 'DEV') loadPipe();
+        }
+
+        async function addStaff() {
+            const recEmail = document.getElementById('staffEmail').value;
+            const recPass = document.getElementById('staffPass').value;
+            if(!recEmail || !recPass) return alert("Fill all fields");
+            await fetch(API, {method:'POST', body:JSON.stringify({action:'create_recruiter', recEmail, recPass, mdEmail:user.email})});
+            alert("Recruiter Login Created Successfully!");
+            document.getElementById('staffEmail').value = ""; document.getElementById('staffPass').value = "";
+        }
+
+        async function loadPipe() {
+            const r = await fetch(API); const d = await r.json();
+            document.getElementById('pipeBody').innerHTML = d.map(r => `<tr>
+                <td><b>${r[0]}</b><br>${r[1]}</td><td>${r[5]}<br>${r[6]}</td><td>${r[4]} (${r[7]})</td>
+                <td style="color:${r[2]==='Approved'?'green':'orange'}">${r[2]}</td>
+                <td>${(user.role === 'MD' && r[2]==='Pending') ? `<button onclick="aprv('${r[0]}','${r[5]}','${r[1]}','${r[4]}','${r[7]}','${r[6]}')" style="width:auto; font-size:10px;">Approve</button>` : '---'}</td>
+            </tr>`).join('');
+        }
+
+        async function aprv(name, appEmail, pos, edu, grade, phone) {
+            await fetch(API, {method:'POST', body:JSON.stringify({action:'update_status', status:'Approved', name, appEmail, pos, edu, grade, phone, mdEmail:user.email})});
+            alert("Branded PDF Sent!"); loadPipe();
+        }
+
+        async function submitApp() {
+            const b = {action:'submit', name:document.getElementById('apName').value, email:document.getElementById('apEmail').value, phone:document.getElementById('apPhone').value, pos:document.getElementById('apPos').value, edu:document.getElementById('apEdu').value, grade:document.getElementById('apGrade').value, submittedBy:user.email};
+            await fetch(API, {method:'POST', mode:'no-cors', body:JSON.stringify(b)}); alert("Application Sent!"); loadPipe();
+        }
+
+        async function uploadBranding() {
+            const toB64 = file => new Promise(r => { const f = new FileReader(); f.readAsDataURL(file); f.onload = () => r(f.result); });
+            const logo = document.getElementById('logoFile').files[0] ? await toB64(document.getElementById('logoFile').files[0]) : null;
+            const sign = document.getElementById('signFile').files[0] ? await toB64(document.getElementById('signFile').files[0]) : null;
+            await fetch(API, {method:'POST', body:JSON.stringify({action:'update_branding', email:user.email, logo, sign})});
+            alert("Branding Updated!");
+        }
+
+        function show(id) { ['entryTab','pipeTab','mdTab','settingsTab'].forEach(t => document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
+        function toggleAuth(s) { document.getElementById('loginView').classList.toggle('hidden', s); document.getElementById('regView').classList.toggle('hidden', !s); }
+        function buy() { window.open(`https://wa.me/2347030151024?text=Licence upgrade for ${user.email}`); }
+        async function genKey() { const r = await fetch(API, {method:'POST', body:JSON.stringify({action:'create_key', days:document.getElementById('keyDays').value})}); const d = await r.json(); document.getElementById('keyOut').innerText = d.key; }
+    </script>
+</body>
+</html>
